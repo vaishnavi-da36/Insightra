@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}File too large{% endblock %}
+{% block page_title %}File too large{% endblock %}
+
+{% block content %}
+<div class="empty-state py-5">
+  <div class="empty-state-icon"><i class="bi bi-exclamation-triangle"></i></div>
+  <h2 class="h5 fw-semibold mb-1">File exceeds size limit</h2>
+  <p class="text-muted small mb-3">Uploaded datasets must be 16 MB or smaller.</p>
+  <a href="{{ url_for('datasets.upload') }}" class="btn btn-sm btn-accent">Back to upload</a>
+</div>
+{% endblock %}

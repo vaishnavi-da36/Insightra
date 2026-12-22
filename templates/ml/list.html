@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Models{% endblock %}
+{% block page_title %}Models &amp; Predictions{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+  <div>
+    <h2 class="h4 fw-semibold mb-1">Trained Models</h2>
+    <p class="text-muted small mb-0">Compare model performance, run predictions, and review prediction history.</p>
+  </div>
+  {% if datasets %}
+  <div class="dropdown">
+    <button class="btn btn-sm btn-accent dropdown-toggle d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-plus-lg"></i>
+      <span>Train New Model</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+      {% for ds in datasets %}
+      <li><a class="dropdown-item small" href="{{ url_for('ml.train', dataset_id=ds.id) }}">{{ ds.original_filename }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+
+<div class="surface-card mb-4">
+  {% if models %}
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Dataset</th>
+          <th>Task</th>
+          <th>Target</th>
+          <th>Primary Metric</th>
+          <th>Trained (UTC)</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in models %}
+        <tr>
+          <td>
+            <a href="{{ url_for('ml.detail', model_id=m.id) }}" class="text-decoration-none fw-medium text-dark">
+              {{ m.algorithm }}
+            </a>
+            {% if m.is_best %}
+              <span class="badge bg-success-subtle text-success-emphasis ms-1" style="font-size: 0.7rem;">Top</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ m.original_filename }}</td>
+          <td><span class="badge-soft text-capitalize">{{ m.task_type }}</span></td>
+          <td class="small">{{ m.target_column or "—" }}</td>
+          <td class="small fw-medium">
+            {% if m.task_type == 'classification' %}
+              F1: {{ m.metrics.f1_score }} · Acc: {{ m.metrics.accuracy }}
+            {% elif m.task_type == 'regression' %}
+              R²: {{ m.metrics.r2_score }} · RMSE: {{ m.metrics.rmse }}
+            {% else %}
+              Clusters: {{ m.metrics.n_clusters }}{% if m.metrics.silhouette_score is not none %} · Sil: {{ m.metrics.silhouette_score }}{% endif %}
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ m.trained_at }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{{ url_for('ml.detail', model_id=m.id) }}" class="btn btn-sm btn-light border">Open</a>
+              <form method="post" action="{{ url_for('ml.delete', model_id=m.id) }}" class="m-0" onsubmit="return confirm('Delete this trained model?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete model"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-lightning-charge"></i></div>
+    <h3 class="h6 fw-semibold mb-1">No trained models yet</h3>
+    <p class="text-muted small mb-3">Select a dataset to train and compare models based on its actual structure.</p>
+    <a href="{{ url_for('datasets.list_datasets') }}" class="btn btn-sm btn-accent">Go to Datasets</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if predictions %}
+<div class="surface-card">
+  <div class="px-3 py-3 border-bottom">
+    <h3 class="h6 fw-semibold mb-0">Recent Predictions</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Dataset</th>
+          <th>Predicted Output</th>
+          <th>Date (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td class="fw-medium small">{{ p.algorithm }}</td>
+          <td class="text-muted small">{{ p.original_filename }}</td>
+          <td><span class="badge-neutral fw-semibold">{{ p.prediction_result }}</span></td>
+          <td class="text-muted small">{{ p.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

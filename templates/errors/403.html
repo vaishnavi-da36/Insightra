@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block page_title %}Access denied{% endblock %}
+
+{% block content %}
+<div class="empty-state py-5">
+  <div class="empty-state-icon"><i class="bi bi-shield-lock"></i></div>
+  <h2 class="h5 fw-semibold mb-1">Access denied</h2>
+  <p class="text-muted small mb-3">You do not have permission to view this resource.</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-accent">Return to dashboard</a>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card text-center">
+    <div class="empty-state-icon"><i class="bi bi-shield-lock"></i></div>
+    <h2 class="h5 fw-semibold mb-1">Access denied</h2>
+    <p class="text-muted small mb-3">You do not have permission to view this resource.</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-accent">Sign in</a>
+  </div>
+</div>
+{% endblock %}

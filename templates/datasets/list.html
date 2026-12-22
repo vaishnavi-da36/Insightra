@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Datasets{% endblock %}
+{% block page_title %}Datasets{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+  <div>
+    <h2 class="h4 fw-semibold mb-1">Your Datasets</h2>
+    <p class="text-muted small mb-0">View, inspect, and manage all files uploaded to your workspace.</p>
+  </div>
+  <a href="{{ url_for('datasets.upload') }}" class="btn btn-sm btn-accent d-inline-flex align-items-center gap-1">
+    <i class="bi bi-cloud-arrow-up"></i>
+    <span>Upload Dataset</span>
+  </a>
+</div>
+
+<div class="surface-card">
+  {% if datasets %}
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Format</th>
+          <th>Rows</th>
+          <th>Columns</th>
+          <th>Missing</th>
+          <th>Size</th>
+          <th>Uploaded</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ds in datasets %}
+        <tr>
+          <td>
+            <a href="{{ url_for('datasets.detail', dataset_id=ds.id) }}" class="text-decoration-none fw-medium text-dark d-inline-flex align-items-center gap-2">
+              <i class="bi bi-file-earmark-spreadsheet text-primary"></i>
+              <span>{{ ds.original_filename }}</span>
+            </a>
+          </td>
+          <td><span class="badge-soft text-uppercase">{{ ds.file_extension }}</span></td>
+          <td>{{ "{:,}".format(ds.row_count) if ds.row_count is not none else "—" }}</td>
+          <td>{{ ds.column_count if ds.column_count is not none else "—" }}</td>
+          <td>{{ "{:,}".format(ds.total_missing) if ds.total_missing is not none else "—" }}</td>
+          <td class="text-muted">{{ ds.file_size_bytes|filesize }}</td>
+          <td class="text-muted small">{{ ds.uploaded_at }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{{ url_for('datasets.detail', dataset_id=ds.id) }}" class="btn btn-sm btn-light border">Details</a>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#deleteDatasetModal"
+                data-delete-url="{{ url_for('datasets.delete', dataset_id=ds.id) }}"
+                data-dataset-name="{{ ds.original_filename }}"
+                aria-label="Delete {{ ds.original_filename }}"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-folder2-open"></i></div>
+    <h3 class="h6 fw-semibold mb-1">No datasets in your workspace</h3>
+    <p class="text-muted small mb-3">Upload a CSV or Excel spreadsheet (.xlsx, .xls) to get started.</p>
+    <a href="{{ url_for('datasets.upload') }}" class="btn btn-sm btn-accent">Upload Dataset</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

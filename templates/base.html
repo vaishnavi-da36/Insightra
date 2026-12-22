@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Insightra{% endblock %} · Insightra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+  {% if admin_shell %}
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Administration">
+      <a href="{{ url_for('admin.dashboard') }}" class="sidebar-brand">
+        <span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span>
+        <span>Insightra</span>
+      </a>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Administration</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link active">
+          <i class="bi bi-grid-1x2"></i>
+          <span>Overview</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-avatar">{{ current_user.full_name[:1]|upper }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ current_user.full_name }}</div>
+          <div class="user-email">Administrator</div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-link text-secondary p-1" title="Sign out" aria-label="Sign out">
+            <i class="bi bi-box-arrow-right fs-6"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <h1 class="topbar-title">{% block admin_page_title %}Admin Dashboard{% endblock %}</h1>
+        </div>
+        <span class="portal-pill admin">Admin portal</span>
+      </header>
+      <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-xs border-0 mb-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% elif current_user %}
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand">
+        <span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>
+        <span>Insightra</span>
+      </a>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <a href="{{ url_for('dashboard.index') }}" class="sidebar-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+          <i class="bi bi-grid-1x2"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('datasets.list_datasets') }}" class="sidebar-link {% if request.endpoint in ['datasets.list_datasets', 'datasets.detail'] %}active{% endif %}">
+          <i class="bi bi-table"></i>
+          <span>Datasets</span>
+        </a>
+        <a href="{{ url_for('datasets.upload') }}" class="sidebar-link {% if request.endpoint == 'datasets.upload' %}active{% endif %}">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <span>Upload Dataset</span>
+        </a>
+        <a href="{{ url_for('analysis.list_analyses') }}" class="sidebar-link {% if request.endpoint in ['analysis.list_analyses', 'analysis.detail'] %}active{% endif %}">
+          <i class="bi bi-cpu"></i>
+          <span>Analyses</span>
+        </a>
+        <a href="{{ url_for('ml.list_models') }}" class="sidebar-link {% if request.endpoint in ['ml.list_models', 'ml.train', 'ml.detail'] %}active{% endif %}">
+          <i class="bi bi-lightning-charge"></i>
+          <span>Models</span>
+        </a>
+        <a href="{{ url_for('reports.list_reports') }}" class="sidebar-link {% if request.endpoint in ['reports.list_reports', 'reports.visualize'] %}active{% endif %}">
+          <i class="bi bi-file-earmark-pdf"></i>
+          <span>Reports</span>
+        </a>
+        <a href="{{ url_for('reports.compare') }}" class="sidebar-link {% if request.endpoint == 'reports.compare' %}active{% endif %}">
+          <i class="bi bi-layout-split"></i>
+          <span>Compare</span>
+        </a>
+        <a href="{{ url_for('datasets.history') }}" class="sidebar-link {% if request.endpoint == 'datasets.history' %}active{% endif %}">
+          <i class="bi bi-clock-history"></i>
+          <span>Upload History</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-avatar">{{ current_user.full_name[:1]|upper }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ current_user.full_name }}</div>
+          <div class="user-email">{{ current_user.email }}</div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-link text-secondary p-1" title="Sign out" aria-label="Sign out">
+            <i class="bi bi-box-arrow-right fs-6"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <a href="{{ url_for('datasets.upload') }}" class="btn btn-accent btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i>
+            <span class="d-none d-sm-inline">Upload Dataset</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-xs border-0 mb-3 {% if category in ['success', 'info'] %}auto-dismiss{% endif %}" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+    {% block auth_content %}{% endblock %}
+  {% endif %}
+
+  <!-- Shared delete confirmation modal -->
+  <div class="modal fade" id="deleteDatasetModal" tabindex="-1" aria-labelledby="deleteDatasetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fs-6 fw-semibold" id="deleteDatasetModalLabel">Delete dataset</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-secondary small">
+          Are you sure you want to delete <strong class="text-dark" id="deleteDatasetName">this dataset</strong>? This action removes the file and its summary from your workspace and cannot be undone.
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <form id="deleteDatasetForm" method="post" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-danger">Delete dataset</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

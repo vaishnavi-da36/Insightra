@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ model.algorithm }}{% endblock %}
+{% block page_title %}Model Details &amp; Predictions{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('ml.list_models') }}" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to models
+    </a>
+    <h2 class="h4 fw-semibold mb-1">
+      {{ model.algorithm }}
+      {% if model.is_best %}
+        <span class="badge bg-success-subtle text-success-emphasis fs-6 align-middle ms-1">Top Performer</span>
+      {% endif %}
+    </h2>
+    <div class="small text-muted">
+      <span class="badge-soft text-capitalize me-1">{{ model.task_type }}</span>
+      Dataset: <a href="{{ url_for('datasets.detail', dataset_id=model.dataset_id) }}" class="text-decoration-none">{{ model.original_filename }}</a>
+      {% if model.target_column %} · Target: <strong>{{ model.target_column }}</strong>{% endif %}
+      · Trained {{ model.trained_at }}
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('ml.delete', model_id=model.id) }}" class="m-0" onsubmit="return confirm('Delete this trained model?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete Model</button>
+  </form>
+</div>
+
+<!-- Metrics Row -->
+<div class="row g-3 mb-4">
+  {% if model.task_type == 'classification' %}
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">Accuracy</div><div class="stat-value fs-4">{{ metrics.accuracy }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">Precision</div><div class="stat-value fs-4">{{ metrics.precision }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">Recall</div><div class="stat-value fs-4">{{ metrics.recall }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">F1 Score</div><div class="stat-value fs-4">{{ metrics.f1_score }}</div></div></div>
+  {% elif model.task_type == 'regression' %}
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">R² Score</div><div class="stat-value fs-4">{{ metrics.r2_score }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">RMSE</div><div class="stat-value fs-4">{{ metrics.rmse }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">MAE</div><div class="stat-value fs-4">{{ metrics.mae }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface-card p-3"><div class="stat-label">MSE</div><div class="stat-value fs-4">{{ metrics.mse }}</div></div></div>
+  {% else %}
+    <div class="col-6 col-lg-4"><div class="surface-card p-3"><div class="stat-label">Clusters</div><div class="stat-value fs-4">{{ metrics.n_clusters }}</div></div></div>
+    <div class="col-6 col-lg-4"><div class="surface-card p-3"><div class="stat-label">Inertia</div><div class="stat-value fs-4">{{ metrics.inertia }}</div></div></div>
+    <div class="col-12 col-lg-4"><div class="surface-card p-3"><div class="stat-label">Silhouette Score</div><div class="stat-value fs-4">{{ metrics.silhouette_score if metrics.silhouette_score is not none else "N/A" }}</div></div></div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <!-- Prediction Form -->
+  <div class="col-12 col-lg-7">
+    <div class="surface-card p-4">
+      <h3 class="h6 fw-semibold mb-1">Run a Prediction</h3>
+      <p class="text-muted small mb-3">Predictions are estimates based on observed patterns in the uploaded dataset, not guaranteed outcomes.</p>
+
+      <form method="post" action="{{ url_for('ml.predict', model_id=model.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          {% for feat in features %}
+          <div class="col-12 col-sm-6">
+            <label for="feat_{{ loop.index }}" class="form-label small fw-medium mb-1">{{ feat.name }}</label>
+            {% if feat.type == 'numeric' %}
+              <input type="number" step="any" class="form-control form-control-sm" id="feat_{{ loop.index }}" name="{{ feat.name }}" value="{{ feat.default }}" required>
+            {% elif feat.options %}
+              <select class="form-select form-select-sm" id="feat_{{ loop.index }}" name="{{ feat.name }}">
+                {% for opt in feat.options %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <input type="text" class="form-control form-control-sm" id="feat_{{ loop.index }}" name="{{ feat.name }}" value="{{ feat.default }}">
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-4">
+          <button type="submit" class="btn btn-sm btn-accent">Generate Prediction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confusion Matrix / History -->
+  <div class="col-12 col-lg-5">
+    {% if model.task_type == 'classification' and metrics.confusion_matrix %}
+    <div class="surface-card mb-4">
+      <div class="px-3 py-3 border-bottom"><h3 class="h6 fw-semibold mb-0">Confusion Matrix</h3></div>
+      <div class="table-responsive p-3">
+        <table class="table table-sm table-bordered text-center mb-0 small">
+          <thead>
+            <tr>
+              <th class="bg-light">Actual \ Pred</th>
+              {% for lbl in metrics.labels %}<th class="bg-light">{{ lbl }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in metrics.confusion_matrix %}
+            <tr>
+              <th class="bg-light">{{ metrics.labels[loop.index0] }}</th>
+              {% for val in row %}<td>{{ val }}</td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="surface-card">
+      <div class="px-3 py-3 border-bottom"><h3 class="h6 fw-semibold mb-0">Prediction History</h3></div>
+      {% if predictions %}
+      <ul class="list-group list-group-flush small">
+        {% for p in predictions %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">{{ p.result }}</span>
+          <span class="text-muted">{{ p.created_at }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="p-3 small text-muted">No predictions generated with this model yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

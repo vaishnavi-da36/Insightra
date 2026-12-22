@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block admin_page_title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+  <h2 class="h4 fw-semibold mb-1">System overview</h2>
+  <p class="text-muted small mb-0">Counts across every account. This view does not open another user's files.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="surface-card stat-card h-100">
+      <div>
+        <div class="stat-label">Registered users</div>
+        <div class="stat-value">{{ stats.users }}</div>
+        <div class="stat-hint">{{ stats.admins }} administrator{{ '' if stats.admins == 1 else 's' }}</div>
+      </div>
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="surface-card stat-card h-100">
+      <div>
+        <div class="stat-label">Datasets</div>
+        <div class="stat-value">{{ stats.datasets }}</div>
+        <div class="stat-hint">{{ stats.storage|filesize }} stored</div>
+      </div>
+      <div class="stat-icon"><i class="bi bi-database"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="surface-card stat-card h-100">
+      <div>
+        <div class="stat-label">Analyses</div>
+        <div class="stat-value">{{ stats.analyses }}</div>
+        <div class="stat-hint">{{ stats.models }} trained models</div>
+      </div>
+      <div class="stat-icon"><i class="bi bi-cpu"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="surface-card stat-card h-100">
+      <div>
+        <div class="stat-label">Predictions</div>
+        <div class="stat-value">{{ stats.predictions }}</div>
+        <div class="stat-hint">{{ stats.reports }} reports</div>
+      </div>
+      <div class="stat-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="surface-card">
+  <div class="d-flex align-items-center justify-content-between px-3 py-3 border-bottom">
+    <h3 class="h6 fw-semibold mb-0">Registered users</h3>
+    <span class="text-muted small">{{ users|length }} account{{ '' if users|length == 1 else 's' }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Datasets</th>
+          <th>Analyses</th>
+          <th>Models</th>
+          <th>Predictions</th>
+          <th>Reports</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="fw-medium">{{ user.full_name }}</td>
+          <td class="text-muted">{{ user.email }}</td>
+          <td>
+            {% if user.role == 'admin' %}
+              <span class="role-badge admin">Admin</span>
+            {% else %}
+              <span class="role-badge user">User</span>
+            {% endif %}
+          </td>
+          <td>{{ user.dataset_count }}</td>
+          <td>{{ user.analysis_count }}</td>
+          <td>{{ user.model_count }}</td>
+          <td>{{ user.prediction_count }}</td>
+          <td>{{ user.report_count }}</td>
+          <td class="text-muted small">{{ user.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-muted text-center py-4">No accounts have been registered yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

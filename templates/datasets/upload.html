@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Upload Dataset{% endblock %}
+{% block page_title %}Upload Dataset{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="mb-4">
+      <h2 class="h4 fw-semibold mb-1">Upload a Dataset</h2>
+      <p class="text-muted small mb-0">Supported formats: CSV, Excel (.xlsx, .xls). Maximum file size: 16 MB.</p>
+    </div>
+
+    <div class="surface-card p-4">
+      <form method="post" action="{{ url_for('datasets.upload') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="dropzone mb-3" id="uploadDropzone">
+          <div class="dropzone-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+          <h3 class="h6 fw-semibold mb-1">Click to choose a file or drag it here</h3>
+          <p class="text-muted small mb-0">CSV, XLSX, or XLS up to 16 MB</p>
+          <input type="file" id="datasetFileInput" name="dataset_file" accept=".csv,.xlsx,.xls" class="d-none" required>
+        </div>
+
+        <div id="selectedFileSummary" class="d-none border rounded-3 p-3 bg-light mb-3 d-flex align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <i class="bi bi-file-earmark-check text-success fs-5"></i>
+            <span id="selectedFileName" class="small fw-medium text-truncate"></span>
+          </div>
+          <span id="selectedFileSize" class="badge-neutral flex-shrink-0"></span>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between pt-2">
+          <a href="{{ url_for('datasets.list_datasets') }}" class="btn btn-sm btn-light border">Cancel</a>
+          <button type="submit" class="btn btn-accent">Upload &amp; Inspect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

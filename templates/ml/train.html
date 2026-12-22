@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Train Model{% endblock %}
+{% block page_title %}Train &amp; Compare Models{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <a href="{{ url_for('datasets.detail', dataset_id=dataset.id) }}" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to {{ dataset.original_filename }}
+    </a>
+    <h2 class="h4 fw-semibold mb-1">Configure Modeling Task</h2>
+    <p class="text-muted small mb-4">
+      {{ info.row_count }} rows · {{ info.numeric_columns|length }} numerical columns · {{ info.categorical_columns|length }} categorical/other columns.
+    </p>
+
+    <div class="surface-card p-4">
+      <form method="post" action="{{ url_for('ml.train', dataset_id=dataset.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="task_type" class="form-label small fw-medium">Task Type</label>
+          <select class="form-select" id="task_type" name="task_type">
+            <option value="auto">Automatic (based on selected target)</option>
+            <option value="classification">Classification (predict categories)</option>
+            <option value="regression">Regression (predict numerical values)</option>
+            {% if info.clustering_available %}
+            <option value="clustering">Clustering (group similar records)</option>
+            {% endif %}
+          </select>
+        </div>
+
+        <div class="mb-3" id="targetGroup">
+          <label for="target_column" class="form-label small fw-medium">Target Column</label>
+          <select class="form-select" id="target_column" name="target_column">
+            <option value="">Select a target column...</option>
+            {% for target in info.candidate_targets %}
+            <option value="{{ target.column }}">{{ target.column }} — {{ target.label }} ({{ target.unique_values }} unique)</option>
+            {% endfor %}
+          </select>
+          {% if not info.candidate_targets %}
+            <div class="form-text text-warning-emphasis">No ideal supervised target was detected. You may choose Clustering if sufficient numerical columns exist.</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4 d-none" id="clusterGroup">
+          <label for="n_clusters" class="form-label small fw-medium">Number of Clusters</label>
+          <input type="number" class="form-control" id="n_clusters" name="n_clusters" min="2" max="10" value="3">
+          <div class="form-text">Choose between 2 and 10 clusters.</div>
+        </div>
+
+        {% if info.high_cardinality_columns %}
+        <div class="alert alert-light border small text-secondary mb-4">
+          <strong>Note:</strong> High-cardinality columns ({{ info.high_cardinality_columns|join(', ') }}) may be excluded automatically to reduce overfitting.
+        </div>
+        {% endif %}
+
+        <div class="d-flex align-items-center justify-content-between pt-2">
+          <a href="{{ url_for('datasets.detail', dataset_id=dataset.id) }}" class="btn btn-sm btn-light border">Cancel</a>
+          <button type="submit" class="btn btn-accent">Train &amp; Compare</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const taskSelect = document.getElementById("task_type");
+  const targetGroup = document.getElementById("targetGroup");
+  const clusterGroup = document.getElementById("clusterGroup");
+
+  function syncFields() {
+    const isClustering = taskSelect.value === "clustering";
+    targetGroup.classList.toggle("d-none", isClustering);
+    clusterGroup.classList.toggle("d-none", !isClustering);
+  }
+
+  taskSelect.addEventListener("change", syncFields);
+  syncFields();
+});
+</script>
+{% endblock %}

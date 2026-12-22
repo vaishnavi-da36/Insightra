@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Upload History{% endblock %}
+{% block page_title %}Upload History{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="h4 fw-semibold mb-1">Upload History</h2>
+  <p class="text-muted small mb-0">A complete log of dataset uploads and removals in your workspace.</p>
+</div>
+
+<div class="surface-card">
+  {% if records %}
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Action</th>
+          <th>Details</th>
+          <th>Size</th>
+          <th>Date (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+        <tr>
+          <td class="fw-medium">
+            {% if rec.dataset_id %}
+              <a href="{{ url_for('datasets.detail', dataset_id=rec.dataset_id) }}" class="text-decoration-none text-dark">{{ rec.filename }}</a>
+            {% else %}
+              <span class="text-muted">{{ rec.filename }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if rec.action == 'uploaded' %}
+              <span class="badge bg-success-subtle text-success-emphasis fw-medium">Uploaded</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger-emphasis fw-medium">Deleted</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{{ rec.details }}</td>
+          <td class="text-muted">{{ rec.file_size_bytes|filesize }}</td>
+          <td class="text-muted small">{{ rec.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-clock-history"></i></div>
+    <h3 class="h6 fw-semibold mb-1">No upload history yet</h3>
+    <p class="text-muted small mb-3">Once you upload or remove datasets, events will be recorded here.</p>
+    <a href="{{ url_for('datasets.upload') }}" class="btn btn-sm btn-accent">Upload Dataset</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

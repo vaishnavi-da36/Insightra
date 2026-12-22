@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}User sign in{% endblock %}
+
+{% block auth_content %}
+<div class="auth-split">
+  <div class="auth-showcase">
+    <div>
+      <a href="{{ url_for('auth.portals') }}" class="auth-brand">
+        <span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>
+        <span>Insightra</span>
+      </a>
+    </div>
+
+    <div class="my-auto py-5" style="position: relative; z-index: 1;">
+      <h1 class="display-6 fw-bold text-white mb-3">Turn raw data into clear decisions.</h1>
+      <p class="text-secondary mb-4" style="max-width: 440px;">
+        Upload datasets, run automated analysis workflows, compare models, and export polished reports from one unified workspace.
+      </p>
+
+      <div class="auth-feature-item">
+        <span class="auth-feature-icon"><i class="bi bi-cpu"></i></span>
+        <div>
+          <div class="fw-semibold text-white small">Automated Analysis Pipelines</div>
+          <div class="text-muted small">Clean, explore, and summarize datasets with transparent execution logs.</div>
+        </div>
+      </div>
+
+      <div class="auth-feature-item">
+        <span class="auth-feature-icon"><i class="bi bi-lightning-charge"></i></span>
+        <div>
+          <div class="fw-semibold text-white small">Model Training &amp; Predictions</div>
+          <div class="text-muted small">Compare suitable algorithms and generate estimates with real metrics.</div>
+        </div>
+      </div>
+
+      <div class="auth-feature-item mb-0">
+        <span class="auth-feature-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+        <div>
+          <div class="fw-semibold text-white small">Interactive Charts &amp; Reports</div>
+          <div class="text-muted small">Visualize trends and download structured PDF and CSV summaries.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-muted small" style="position: relative; z-index: 1;">© Insightra Analytics</div>
+  </div>
+
+  <div class="auth-form-pane">
+    <div class="auth-card">
+      <div class="d-lg-none text-center mb-4">
+        <a href="{{ url_for('auth.portals') }}" class="auth-brand justify-content-center">
+          <span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>
+          <span>Insightra</span>
+        </a>
+      </div>
+
+      <span class="portal-pill user mb-3">User portal</span>
+      <h2 class="h4 fw-bold mb-1">Welcome back</h2>
+      <p class="text-muted small mb-4">Sign in to your own datasets, analyses, models, predictions, and reports.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} py-2 px-3 small mb-3" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="email" class="form-label small fw-medium">Email address</label>
+          <input type="email" class="form-control" id="email" name="email" placeholder="you@company.com" autocomplete="email" required autofocus>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label small fw-medium">Password</label>
+          <div class="position-relative">
+            <input type="password" class="form-control pe-5" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle-btn" data-toggle-password="password" aria-label="Toggle password visibility">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent w-100 py-2">Sign in</button>
+      </form>
+
+      <p class="text-center text-muted small mt-4 mb-2">
+        Don't have an account?
+        <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-semibold">Create account</a>
+      </p>
+      <p class="text-center mb-0">
+        <a href="{{ url_for('auth.portals') }}" class="small text-decoration-none">Back to portal selection</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

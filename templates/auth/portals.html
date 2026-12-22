@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Choose a portal{% endblock %}
+
+{% block auth_content %}
+<div class="portal-page">
+  <div class="portal-inner">
+    <a href="{{ url_for('auth.portals') }}" class="auth-brand justify-content-center mb-4">
+      <span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>
+      <span>Insightra</span>
+    </a>
+    <h1 class="portal-title">Choose your portal</h1>
+    <p class="portal-lead">Administrators and analysts sign in through separate doors. Access stays tied to the role stored for the account.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="portal-flashes">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} py-2 px-3 small mb-2" role="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="portal-grid">
+      <a class="portal-card admin" href="{{ url_for('admin.login') }}">
+        <span class="portal-card-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <span class="portal-kicker">Restricted</span>
+        <span class="portal-card-title">Admin Portal</span>
+        <span class="portal-card-copy">Review registered accounts and system-wide statistics. Only verified administrator accounts can enter.</span>
+        <span class="portal-card-cta">Continue <i class="bi bi-arrow-right"></i></span>
+      </a>
+
+      <a class="portal-card user" href="{{ url_for('auth.login') }}">
+        <span class="portal-card-icon"><i class="bi bi-person-workspace"></i></span>
+        <span class="portal-kicker">Workspace</span>
+        <span class="portal-card-title">User Portal</span>
+        <span class="portal-card-copy">Open your private workspace. Datasets, analyses, models, predictions, and reports stay limited to your account.</span>
+        <span class="portal-card-cta">Continue <i class="bi bi-arrow-right"></i></span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

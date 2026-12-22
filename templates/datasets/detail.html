@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ dataset.original_filename }}{% endblock %}
+{% block page_title %}Dataset Details{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div class="min-w-0">
+    <a href="{{ url_for('datasets.list_datasets') }}" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to datasets
+    </a>
+    <h2 class="h4 fw-semibold mb-1 text-truncate">{{ dataset.original_filename }}</h2>
+    <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+      <span class="badge-soft text-uppercase">{{ dataset.file_extension }}</span>
+      <span>Uploaded {{ dataset.uploaded_at }}</span>
+      <span>·</span>
+      <span>{{ dataset.file_size_bytes|filesize }}</span>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 flex-shrink-0">
+    <a href="{{ url_for('ml.train', dataset_id=dataset.id) }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1">
+      <i class="bi bi-lightning-charge"></i>
+      <span>Train Model</span>
+    </a>
+    <form method="post" action="{{ url_for('analysis.start', dataset_id=dataset.id) }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-accent d-inline-flex align-items-center gap-1">
+        <i class="bi bi-play-fill"></i>
+        <span>Run Analysis</span>
+      </button>
+    </form>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+      data-bs-toggle="modal"
+      data-bs-target="#deleteDatasetModal"
+      data-delete-url="{{ url_for('datasets.delete', dataset_id=dataset.id) }}"
+      data-dataset-name="{{ dataset.original_filename }}"
+    >
+      <i class="bi bi-trash"></i>
+      <span>Delete</span>
+    </button>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Rows</div>
+      <div class="stat-value fs-4">{{ "{:,}".format(dataset.row_count) if dataset.row_count is not none else "0" }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Columns</div>
+      <div class="stat-value fs-4">{{ dataset.column_count if dataset.column_count is not none else "0" }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Missing Values</div>
+      <div class="stat-value fs-4">{{ "{:,}".format(dataset.total_missing) if dataset.total_missing is not none else "0" }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">File Size</div>
+      <div class="stat-value fs-4">{{ dataset.file_size_bytes|filesize }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Column Schema -->
+<div class="surface-card mb-4">
+  <div class="px-3 py-3 border-bottom d-flex align-items-center justify-content-between">
+    <h3 class="h6 fw-semibold mb-0">Column Overview</h3>
+    <span class="badge-neutral">{{ columns|length }} columns</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Column Name</th>
+          <th>Data Type</th>
+          <th>Non-Null Count</th>
+          <th>Missing Values</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for col in columns %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td class="fw-medium">{{ col.name }}</td>
+          <td><span class="badge-neutral">{{ col.dtype }}</span></td>
+          <td>{{ "{:,}".format(col.non_null_count) }}</td>
+          <td>
+            {% if col.missing_count > 0 %}
+              <span class="text-warning-emphasis fw-medium">{{ "{:,}".format(col.missing_count) }}</span>
+            {% else %}
+              <span class="text-muted">0</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Data Preview -->
+<div class="surface-card">
+  <div class="px-3 py-3 border-bottom d-flex align-items-center justify-content-between">
+    <h3 class="h6 fw-semibold mb-0">Data Preview</h3>
+    <span class="badge-neutral">First {{ preview.rows|length }} rows</span>
+  </div>
+  {% if preview.rows %}
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th class="text-muted">#</th>
+          {% for col_name in preview.columns %}
+          <th>{{ col_name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview.rows %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          {% for cell in row %}
+          <td class="text-nowrap">{% if cell == "" %}<span class="text-muted fst-italic">empty</span>{% else %}{{ cell }}{% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state py-4">
+    <p class="text-muted small mb-0">This dataset contains no preview rows.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

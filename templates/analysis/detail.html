@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Analysis #{{ analysis.id }}{% endblock %}
+{% block page_title %}Analysis Results{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div class="min-w-0">
+    <a href="{{ url_for('analysis.list_analyses') }}" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to analyses
+    </a>
+    <h2 class="h4 fw-semibold mb-1 text-truncate">{{ analysis.original_filename }}</h2>
+    <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+      {% if analysis.status == 'completed' %}
+        <span class="badge bg-success-subtle text-success-emphasis fw-medium">Completed</span>
+      {% elif analysis.status == 'completed_with_errors' %}
+        <span class="badge bg-warning-subtle text-warning-emphasis fw-medium">Completed with warnings</span>
+      {% elif analysis.status == 'running' %}
+        <span class="badge bg-info-subtle text-info-emphasis fw-medium">Running</span>
+      {% else %}
+        <span class="badge bg-danger-subtle text-danger-emphasis fw-medium">Failed</span>
+      {% endif %}
+      <span>Run #{{ analysis.id }}</span>
+      <span>·</span>
+      <span>Started {{ analysis.started_at }}</span>
+      {% if analysis.completed_at %}
+        <span>·</span>
+        <span>Completed {{ analysis.completed_at }}</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+    <a href="{{ url_for('reports.visualize', dataset_id=analysis.dataset_id) }}" class="btn btn-sm btn-light border">
+      <i class="bi bi-graph-up me-1"></i>Visualize
+    </a>
+    <div class="dropdown">
+      <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border small">
+        <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', session_id=analysis.id, kind='statistics') }}">Statistics</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', session_id=analysis.id, kind='preprocessing') }}">Preprocessing Summary</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', session_id=analysis.id, kind='findings') }}">Key Findings</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', session_id=analysis.id, kind='models') }}">Model Metrics</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('reports.export_csv', session_id=analysis.id, kind='predictions') }}">Prediction History</a></li>
+      </ul>
+    </div>
+    <form method="post" action="{{ url_for('reports.generate', session_id=analysis.id) }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-accent">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Generate PDF
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if analysis.error_message %}
+<div class="alert alert-warning border-0 shadow-xs mb-4 small" role="alert">
+  <strong>Notice:</strong> {{ analysis.error_message }}
+</div>
+{% endif %}
+
+<!-- Summary Cards -->
+{% if summary %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Records Reviewed</div>
+      <div class="stat-value fs-4">{{ "{:,}".format(summary.rows) if summary.rows is defined else "0" }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Columns</div>
+      <div class="stat-value fs-4">{{ summary.columns if summary.columns is defined else "0" }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Cleaning Steps</div>
+      <div class="stat-value fs-4">{{ summary.preprocessing_steps_recorded if summary.preprocessing_steps_recorded is defined else "0" }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="surface-card p-3">
+      <div class="stat-label">Modeling Readiness</div>
+      <div class="stat-value fs-5 mt-1">{{ "Suitable" if summary.ml_suitable else "Limited" }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Execution Pipeline -->
+<div class="surface-card mb-4">
+  <div class="px-3 py-3 border-bottom">
+    <h3 class="h6 fw-semibold mb-0">Execution Pipeline</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>Stage</th>
+          <th>Status</th>
+          <th>Started</th>
+          <th>Completed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exec in executions %}
+        <tr>
+          <td class="text-muted">{{ exec.step_order }}</td>
+          <td class="fw-medium">{{ exec.agent_name }}</td>
+          <td>
+            {% if exec.status == 'completed' %}
+              <span class="badge bg-success-subtle text-success-emphasis fw-medium">Completed</span>
+            {% elif exec.status == 'failed' %}
+              <span class="badge bg-danger-subtle text-danger-emphasis fw-medium">Failed</span>
+            {% elif exec.status == 'skipped' %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis fw-medium">Skipped</span>
+            {% else %}
+              <span class="badge bg-info-subtle text-info-emphasis fw-medium">Running</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ exec.started_at }}</td>
+          <td class="text-muted small">{{ exec.completed_at or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Key Findings -->
+{% if summary and summary.key_findings %}
+<div class="surface-card mb-4 p-3">
+  <h3 class="h6 fw-semibold mb-2">Key Findings</h3>
+  <ul class="mb-0 small text-secondary ps-3">
+    {% for finding in summary.key_findings %}
+    <li class="mb-1">{{ finding }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Preprocessing Operations -->
+<div class="surface-card mb-4">
+  <div class="px-3 py-3 border-bottom d-flex align-items-center justify-content-between">
+    <h3 class="h6 fw-semibold mb-0">Preprocessing Summary</h3>
+    {% if analysis.cleaned_filename %}
+      <span class="badge-neutral">Cleaned copy saved separately</span>
+    {% endif %}
+  </div>
+  {% if operations %}
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>Operation</th>
+          <th>Column</th>
+          <th>Strategy</th>
+          <th>Affected</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for op in operations %}
+        <tr>
+          <td class="text-capitalize fw-medium">{{ op.operation_type.replace('_', ' ') }}</td>
+          <td>{{ op.column_name or "All" }}</td>
+          <td><span class="badge-neutral">{{ op.strategy.replace('_', ' ') }}</span></td>
+          <td>{{ "{:,}".format(op.affected_count) }}</td>
+          <td class="small text-secondary">{{ op.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-3 small text-muted">No preprocessing modifications were required for this dataset.</div>
+  {% endif %}
+</div>
+
+<!-- Detailed Stage Outputs & Logs -->
+<div class="accordion" id="stageOutputsAccordion">
+  {% for exec in executions %}
+  <div class="accordion-item border mb-2 rounded-3 overflow-hidden">
+    <h2 class="accordion-header" id="heading-{{ exec.id }}">
+      <button class="accordion-button collapsed py-2 px-3 bg-white small fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ exec.id }}" aria-expanded="false" aria-controls="collapse-{{ exec.id }}">
+        <span class="me-2 text-muted">{{ exec.step_order }}.</span>
+        <span>{{ exec.agent_name }}</span>
+      </button>
+    </h2>
+    <div id="collapse-{{ exec.id }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ exec.id }}" data-bs-parent="#stageOutputsAccordion">
+      <div class="accordion-body bg-light border-top small">
+        {% if exec.error_message %}
+          <div class="alert alert-danger py-2 px-3 small mb-3">{{ exec.error_message }}</div>
+        {% endif %}
+
+        {% if exec.logs %}
+          <div class="mb-3">
+            <div class="fw-semibold text-dark mb-1">Execution Log</div>
+            <ul class="mb-0 ps-3 text-secondary">
+              {% for line in exec.logs %}
+              <li>{{ line }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if exec.step_order == 3 and exec.output.numeric_summary %}
+          <div class="mb-3">
+            <div class="fw-semibold text-dark mb-1">Numerical Statistics</div>
+            <div class="table-responsive bg-white rounded border">
+              <table class="table table-sm table-clean mb-0">
+                <thead>
+                  <tr>
+                    <th>Column</th>
+                    <th>Mean</th>
+                    <th>Median</th>
+                    <th>Std</th>
+                    <th>Min</th>
+                    <th>Max</th>
+                    <th>Distribution</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for stat in exec.output.numeric_summary %}
+                  <tr>
+                    <td class="fw-medium">{{ stat.column }}</td>
+                    <td>{{ stat.mean }}</td>
+                    <td>{{ stat.median }}</td>
+                    <td>{{ stat.std }}</td>
+                    <td>{{ stat.min }}</td>
+                    <td>{{ stat.max }}</td>
+                    <td class="text-muted">{{ stat.distribution }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if exec.step_order == 3 and exec.output.correlations %}
+          <div class="mb-3">
+            <div class="fw-semibold text-dark mb-1">Notable Correlations</div>
+            <ul class="mb-0 ps-3 text-secondary">
+              {% for corr in exec.output.correlations %}
+              <li><strong>{{ corr.column_a }}</strong> &amp; <strong>{{ corr.column_b }}</strong>: {{ corr.coefficient }} ({{ corr.interpretation }})</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if exec.step_order == 4 and exec.output.recommendations %}
+          <div>
+            <div class="fw-semibold text-dark mb-1">Recommended Modeling Approaches</div>
+            <ul class="mb-0 ps-3 text-secondary">
+              {% for rec in exec.output.recommendations %}
+              <li><strong>{{ rec.algorithm }}</strong> ({{ rec.category }}) — {{ rec.reason }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
