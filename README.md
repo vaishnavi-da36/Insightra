@@ -1,48 +1,195 @@
-﻿# Insightra
-### Intelligent Multi-Agent System for Automated Data Analysis
+Insightra
 
-Insightra is an intelligent platform that automates data analysis and helps users generate meaningful insights from datasets.
+Intelligent Multi-Agent System for Automated Data Analysis
 
-## Key Features
+Transform Raw Data into Meaningful Insights.
 
-- User Registration and Authentication
-- CSV and Excel Upload
-- Dataset Preview and Management
-- Automated Data Preprocessing
-- Exploratory Data Analysis
-- Multi-Agent Analysis
-- Machine Learning Model Training
-- Prediction and Evaluation
-- Interactive Visualizations
-- PDF Report Generation
-- CSV Export
-- Analysis History
+Insightra is an intelligent data analysis platform that automates dataset preprocessing, exploratory data analysis, machine learning workflows, data visualization and analytical report generation through a coordinated multi-agent system.
 
-## Project Structure
+---
 
-- agents/ – Intelligent analysis agents
-- core/ – Core application logic
-- routes/ – Application routes
-- models/ – Model storage
-- static/ – CSS and JavaScript
-- templates/ – HTML pages
-- app.py – Application entry point
-- config.py – Configuration
-- requirements.txt – Dependencies
+Overview
 
-## Installation
+Insightra simplifies the data analysis process by coordinating specialized agents to perform different analytical tasks.
 
-1. Clone this repository.
-2. Run: python -m venv venv
-3. Run: venv\Scripts\activate
-4. Run: pip install -r requirements.txt
-5. Run: python app.py
-6. Open http://127.0.0.1:5000
+Users can upload CSV or Excel datasets and generate meaningful analytical insights through an automated workflow.
 
-## Security
+Key Features
 
-Sensitive configuration, private databases, uploaded files and generated reports are excluded from the public repository.
+- CSV and Excel dataset upload
+- Dataset preview and management
+- Automated data preprocessing
+- Exploratory Data Analysis (EDA)
+- Multi-agent orchestration
+- Machine learning model training
+- Classification and regression
+- Clustering support
+- Prediction and model evaluation
+- Interactive data visualizations
+- Automated PDF report generation
+- CSV report export
+- Analysis history
+- User authentication and access control
 
-## Project Name
+Workflow
 
-Insightra – Intelligent Multi-Agent System for Automated Data Analysis.
+START
+  |
+  v
+Dataset Upload
+  |
+  v
+Data Collection Agent
+  |
+  v
+Data Preprocessing Agent
+  |
+  v
+EDA Agent
+  |
+  v
+ML Preparation Agent
+  |
+  v
+Machine Learning
+  |
+  v
+Visualization
+  |
+  v
+Report Preparation Agent
+  |
+  v
+PDF / CSV Export
+  |
+  v
+END
+
+Project Structure
+
+Insightra/
+│
+├── agents/
+│   ├── base.py
+│   ├── data_collection.py
+│   ├── data_preprocessing.py
+│   ├── eda.py
+│   ├── ml_preparation.py
+│   ├── orchestrator.py
+│   └── report_preparation.py
+│
+├── core/
+│   ├── auth.py
+│   ├── database.py
+│   ├── datasets.py
+│   ├── ml_engine.py
+│   └── reports.py
+│
+├── routes/
+│   ├── admin_routes.py
+│   ├── analysis_routes.py
+│   ├── auth_routes.py
+│   ├── dashboard_routes.py
+│   ├── dataset_routes.py
+│   ├── ml_routes.py
+│   └── report_routes.py
+│
+├── static/
+│   ├── css/
+│   └── js/
+│
+├── templates/
+│
+├── models/
+├── app.py
+├── config.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+
+Installation
+
+1. Clone Repository
+
+git clone https://github.com/vaishnavi-da36/Insightra.git
+
+2. Navigate to Project
+
+cd Insightra
+
+3. Create Virtual Environment
+
+python -m venv venv
+
+4. Activate Environment
+
+.\venv\Scripts\Activate.ps1
+
+5. Install Dependencies
+
+pip install -r requirements.txt
+
+6. Start Application
+
+python app.py
+
+7. Access Application
+
+http://127.0.0.1:5000
+
+Technology Overview
+
+- Python
+- Flask
+- SQLite
+- Pandas
+- NumPy
+- Scikit-learn
+- Chart.js
+- HTML
+- CSS
+- JavaScript
+- ReportLab
+
+Security
+
+- Password hashing
+- Session-based authentication
+- CSRF protection
+- Protected routes
+- User-specific data access
+- Secret key protection
+
+Data Protection
+
+The following local data is excluded from the public repository:
+
+- Application database
+- Uploaded datasets
+- Processed datasets
+- Generated reports
+- Local trained model files
+- Secret configuration files
+
+Project Objectives
+
+1. Automate repetitive data analysis tasks.
+2. Simplify dataset understanding and preprocessing.
+3. Coordinate specialized analytical agents.
+4. Support machine learning workflows.
+5. Generate meaningful visual insights.
+6. Automate analytical report generation.
+
+Developer
+
+Vaishnavi R
+
+GitHub: https://github.com/vaishnavi-da36
+
+Repository
+
+https://github.com/vaishnavi-da36/Insightra
+
+---
+
+Insightra – Making Data Analysis Smarter, Simpler and More Efficient.
